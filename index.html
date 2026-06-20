@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xACADEMY — Belajar Representasi Data Komputer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;
+    --bg2:#0d1320;
+    --panel:#11192b;
+    --panel2:#0e1626;
+    --line:#1d2940;
+    --line-soft:#16203349ee;
+    --text:#cfe3ff;
+    --text-dim:#7b8aa6;
+    --accent:#39ff8f;       /* HTB green */
+    --accent-dim:#1f7a4d;
+    --accent2:#5ec9ff;      /* hex blue */
+    --accent3:#ff5ec4;      /* magenta for warnings/ctf */
+    --amber:#ffb454;
+    --danger:#ff5c5c;
+    --radius:10px;
+    --mono: 'JetBrains Mono', monospace;
+    --disp: 'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, #102036 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, #1a0f2e 0%, transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--mono);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent); color:#001a0d; }
+  ::-webkit-scrollbar{width:10px; height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg2);}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:6px;}
+
+  a{color:inherit;}
+
+  /* ---------- layout shell ---------- */
+  .app{display:flex; min-height:100vh;}
+
+  .sidebar{
+    width:248px; flex-shrink:0;
+    background:linear-gradient(180deg, var(--bg2), #0a0f1a);
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+    z-index:50;
+  }
+  .brand{
+    padding:22px 20px 18px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand .logo{
+    font-family:var(--disp); font-weight:700; font-size:18px; letter-spacing:.5px;
+    color:var(--accent); display:flex; align-items:center; gap:8px;
+  }
+  .brand .logo .blink{ animation:blink 1.4s steps(1) infinite; }
+  @keyframes blink{ 50%{opacity:0;} }
+  .brand .sub{ font-size:11px; color:var(--text-dim); margin-top:4px; letter-spacing:.5px;}
+
+  .nav{ flex:1; overflow-y:auto; padding:14px 10px; }
+  .nav-group-label{
+    font-size:10px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--text-dim); padding:14px 10px 6px; font-family:var(--disp); font-weight:600;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; margin:2px 0; border-radius:8px;
+    cursor:pointer; font-size:13px; color:var(--text-dim);
+    border:1px solid transparent;
+    transition:all .15s ease;
+    position:relative;
+  }
+  .nav-item:hover{ background:var(--panel); color:var(--text); }
+  .nav-item.active{
+    background:linear-gradient(90deg, rgba(57,255,143,.12), rgba(57,255,143,.02));
+    color:var(--accent); border-color:rgba(57,255,143,.25);
+  }
+  .nav-item .ic{ width:18px; text-align:center; font-size:14px; }
+  .nav-item .badge-mini{
+    margin-left:auto; font-size:9px; background:var(--accent); color:#001a0d;
+    padding:1px 6px; border-radius:20px; font-weight:700; display:none;
+  }
+  .nav-item.done .badge-mini{ display:inline-block; }
+
+  .sidebar-footer{
+    padding:14px; border-top:1px solid var(--line);
+  }
+  .xp-box{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+  }
+  .xp-row{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-dim); margin-bottom:6px;}
+  .xp-row b{ color:var(--accent2); }
+  .xp-bar{ height:6px; background:#0a1120; border-radius:4px; overflow:hidden; border:1px solid var(--line);}
+  .xp-fill{ height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); width:0%; transition:width .6s ease; }
+
+  /* ---------- main ---------- */
+  .main{ flex:1; min-width:0; }
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:rgba(10,14,20,.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:14px 28px; display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+  }
+  .topbar h1{ font-family:var(--disp); font-size:18px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:10px;}
+  .topbar .crumb{ font-size:11px; color:var(--text-dim); }
+  .menu-btn{ display:none; background:var(--panel); border:1px solid var(--line); color:var(--text); width:36px; height:36px; border-radius:8px; cursor:pointer; font-size:16px;}
+  .streak-pill{
+    display:flex; align-items:center; gap:6px; font-size:12px; background:var(--panel);
+    border:1px solid var(--line); padding:6px 12px; border-radius:30px; color:var(--amber);
+  }
+
+  .content{ padding:28px; max-width:1180px; margin:0 auto; }
+  .view{ display:none; animation:fadeUp .35s ease; }
+  .view.active{ display:block; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .hero{
+    border:1px solid var(--line); border-radius:14px;
+    padding:28px; margin-bottom:24px; position:relative; overflow:hidden;
+    background:linear-gradient(135deg, rgba(57,255,143,.06), rgba(94,201,255,.04));
+  }
+  .hero::before{
+    content:''; position:absolute; inset:0; opacity:.5; pointer-events:none;
+    background-image: linear-gradient(rgba(57,255,143,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(57,255,143,.05) 1px, transparent 1px);
+    background-size:26px 26px;
+    mask-image: radial-gradient(ellipse at top right, black, transparent 70%);
+  }
+  .hero h2{ font-family:var(--disp); font-size:26px; color:var(--text); position:relative; }
+  .hero p{ color:var(--text-dim); margin-top:8px; font-size:13.5px; max-width:640px; position:relative; line-height:1.6;}
+  .hero .tag{
+    display:inline-block; font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--accent); border:1px solid var(--accent-dim); padding:3px 10px; border-radius:20px;
+    margin-bottom:10px; position:relative;
+  }
+
+  .grid{ display:grid; gap:18px; }
+  .grid-2{ grid-template-columns:1fr 1fr; }
+  .grid-3{ grid-template-columns:repeat(3,1fr); }
+  @media(max-width:900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px;
+  }
+  .panel h3{ font-family:var(--disp); font-size:15px; color:var(--text); margin-bottom:14px; display:flex; align-items:center; gap:8px;}
+  .panel h3 .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
+
+  label{ font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;}
+  input[type=text], input[type=number], select, textarea{
+    width:100%; background:#0a1120; border:1px solid var(--line); color:var(--text);
+    font-family:var(--mono); font-size:14px; padding:10px 12px; border-radius:8px;
+    outline:none; transition:border .15s;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--accent2); box-shadow:0 0 0 3px rgba(94,201,255,.12); }
+  textarea{ resize:vertical; min-height:70px; }
+
+  .btn{
+    font-family:var(--mono); font-size:12.5px; font-weight:600; letter-spacing:.3px;
+    background:var(--accent); color:#001a0d; border:none; padding:10px 18px; border-radius:8px;
+    cursor:pointer; transition:transform .12s, box-shadow .12s;
+  }
+  .btn:hover{ transform:translateY(-1px); box-shadow:0 6px 18px rgba(57,255,143,.25); }
+  .btn:active{ transform:translateY(0); }
+  .btn.secondary{ background:transparent; color:var(--accent2); border:1px solid var(--accent2); }
+  .btn.ghost{ background:transparent; color:var(--text-dim); border:1px solid var(--line); }
+  .btn.danger{ background:var(--danger); color:#2a0000; }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+
+  .field{ margin-bottom:14px; }
+
+  /* bit boxes */
+  .bits{ display:flex; gap:6px; flex-wrap:wrap; margin:16px 0; }
+  .bit{
+    width:54px; height:64px; border-radius:8px; border:1px solid var(--line);
+    background:#0a1120; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; transition:all .15s; position:relative;
+  }
+  .bit .val{ font-size:20px; font-weight:700; }
+  .bit .pos{ font-size:9px; color:var(--text-dim); margin-top:3px;}
+  .bit.on{ background:rgba(57,255,143,.12); border-color:var(--accent); color:var(--accent); box-shadow:0 0 14px rgba(57,255,143,.15) inset;}
+  .bit:hover{ transform:translateY(-3px); }
+  .bit-tooltip{
+    position:absolute; bottom:110%; left:50%; transform:translateX(-50%);
+    background:#0a1120; border:1px solid var(--accent2); color:var(--accent2);
+    font-size:10px; padding:4px 8px; border-radius:6px; white-space:nowrap;
+    opacity:0; pointer-events:none; transition:opacity .15s;
+  }
+  .bit:hover .bit-tooltip{ opacity:1; }
+
+  .result-card{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 16px; background:#0a1120; border:1px solid var(--line); border-radius:8px; margin-bottom:8px;
+  }
+  .result-card .k{ font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;}
+  .result-card .v{ font-size:18px; font-weight:700; color:var(--accent2); }
+  .result-card.green .v{ color:var(--accent); }
+  .result-card.pink .v{ color:var(--accent3); }
+  .result-card.amber .v{ color:var(--amber); }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{ padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
+  th{ color:var(--text-dim); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px;}
+  tr:hover td{ background:rgba(94,201,255,.04); }
+  .hexcell{ color:var(--accent2); font-weight:700; }
+
+  .step-box{
+    background:#0a1120; border:1px dashed var(--line); border-radius:8px; padding:12px 14px;
+    font-size:13px; color:var(--text-dim); line-height:1.9; margin-top:10px;
+  }
+  .step-box b{ color:var(--text); }
+  .step-box .hl{ color:var(--accent); }
+  .step-box .hl2{ color:var(--accent2); }
+
+  .nibble-row{ display:flex; gap:14px; margin-top:14px; flex-wrap:wrap;}
+  .nibble{
+    background:#0a1120; border:1px solid var(--line); border-radius:8px; padding:12px 16px; text-align:center;
+  }
+  .nibble .bits-mini{ font-size:18px; letter-spacing:3px; color:var(--accent); }
+  .nibble .arrow{ color:var(--text-dim); margin:4px 0; }
+  .nibble .out{ font-size:22px; font-weight:800; color:var(--accent2); }
+
+  /* memory table */
+  .mem-table{ font-size:13px; }
+  .mem-table td.addr{ color:var(--amber); }
+  .mem-table td.byte{ color:var(--accent2); cursor:pointer; }
+  .mem-table td.ascii{ color:var(--accent); }
+  .mem-table tr.active td{ background:rgba(57,255,143,.08); }
+
+  .pill-tabs{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+  .pill{
+    padding:7px 16px; border-radius:30px; border:1px solid var(--line); background:var(--panel2);
+    font-size:12px; color:var(--text-dim); cursor:pointer; transition:all .15s;
+  }
+  .pill.active{ background:var(--accent); color:#001a0d; border-color:var(--accent); font-weight:600; }
+  .pill:hover:not(.active){ border-color:var(--accent2); color:var(--text); }
+
+  .quiz-q{ font-size:16px; color:var(--text); margin-bottom:14px; }
+  .quiz-q .mono-big{ font-size:22px; color:var(--accent2); font-weight:700; letter-spacing:2px;}
+  .quiz-progress{ font-size:11px; color:var(--text-dim); margin-bottom:10px;}
+  .feedback{ margin-top:14px; padding:12px 14px; border-radius:8px; font-size:13px; display:none;}
+  .feedback.show{ display:block; }
+  .feedback.correct{ background:rgba(57,255,143,.1); border:1px solid var(--accent); color:var(--accent); }
+  .feedback.wrong{ background:rgba(255,92,92,.1); border:1px solid var(--danger); color:var(--danger); }
+
+  .score-strip{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .score-chip{ background:var(--panel); border:1px solid var(--line); padding:8px 14px; border-radius:8px; font-size:12px; color:var(--text-dim);}
+  .score-chip b{ color:var(--text); font-size:14px; }
+
+  .ach-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:14px; }
+  .ach-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px;
+    text-align:center; position:relative; opacity:.45; filter:grayscale(1);
+    transition:all .25s;
+  }
+  .ach-card.unlocked{ opacity:1; filter:none; border-color:var(--accent); box-shadow:0 0 18px rgba(57,255,143,.1);}
+  .ach-card .icon{ font-size:30px; margin-bottom:8px; }
+  .ach-card .name{ font-size:12.5px; font-weight:700; color:var(--text); }
+  .ach-card .desc{ font-size:10.5px; color:var(--text-dim); margin-top:4px; line-height:1.4;}
+  .ach-card .lock-tag{ position:absolute; top:8px; right:10px; font-size:9px; color:var(--text-dim);}
+
+  .ctf-block{ background:#0a1120; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px;}
+  .ctf-block .label-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .ctf-block .diff{ font-size:10px; padding:2px 9px; border-radius:20px; }
+  .diff.easy{ background:rgba(57,255,143,.15); color:var(--accent);}
+  .diff.med{ background:rgba(255,180,84,.15); color:var(--amber);}
+  .diff.hard{ background:rgba(255,92,92,.15); color:var(--danger);}
+  .code-out{
+    background:#070b12; border:1px solid var(--line); border-radius:8px; padding:14px;
+    font-size:13px; color:var(--accent2); white-space:pre-wrap; word-break:break-all; line-height:1.7;
+  }
+
+  .small{ font-size:11.5px; color:var(--text-dim); }
+  .flex-between{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;}
+
+  .xor-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .xor-row .op{ color:var(--text-dim); }
+
+  .toast{
+    position:fixed; bottom:24px; right:24px; background:var(--panel); border:1px solid var(--accent);
+    color:var(--text); padding:14px 18px; border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,.5);
+    display:flex; align-items:center; gap:10px; transform:translateY(120%); opacity:0;
+    transition:all .4s cubic-bezier(.2,.9,.3,1.3); z-index:200; max-width:300px;
+  }
+  .toast.show{ transform:translateY(0); opacity:1; }
+  .toast .icon{ font-size:22px; }
+  .toast .ttl{ font-weight:700; color:var(--accent); font-size:13px;}
+  .toast .sub{ font-size:11px; color:var(--text-dim); }
+
+  @media(max-width:880px){
+    .sidebar{ position:fixed; left:-260px; transition:left .25s ease; box-shadow:0 0 40px rgba(0,0,0,.5);}
+    .sidebar.open{ left:0; }
+    .menu-btn{ display:inline-flex; align-items:center; justify-content:center; }
+    .content{ padding:18px; }
+    .topbar{ padding:12px 16px; }
+    .bit{ width:42px; height:54px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">0x<span style="color:var(--accent2)">ACADEMY</span><span class="blink">_</span></div>
+      <div class="sub">// data representation lab</div>
+    </div>
+    <nav class="nav" id="navList">
+      <div class="nav-group-label">Dasar Sistem Bilangan</div>
+      <div class="nav-item active" data-view="binary"><span class="ic">◧</span> Binary Visualizer<span class="badge-mini">✓</span></div>
+      <div class="nav-item" data-view="hex"><span class="ic">⬡</span> Hexadecimal Explorer<span class="badge-mini">✓</span></div>
+      <div class="nav-item" data-view="trainer"><span class="ic">⇄</span> Bin ↔ Hex Trainer<span class="badge-mini">✓</span></div>
+
+      <div class="nav-group-label">Encoding</div>
+      <div class="nav-item" data-view="ascii"><span class="ic">𝔸</span> ASCII Playground<span class="badge-mini">✓</span></div>
+      <div class="nav-item" data-view="unicode"><span class="ic">字</span> Unicode Dasar<span class="badge-mini">✓</span></div>
+
+      <div class="nav-group-label">Memori &amp; Sistem</div>
+      <div class="nav-item" data-view="memory"><span class="ic">▦</span> Memory Visualizer<span class="badge-mini">✓</span></div>
+
+      <div class="nav-group-label">Latihan</div>
+      <div class="nav-item" data-view="quiz"><span class="ic">?</span> Interactive Quiz<span class="badge-mini">✓</span></div>
+      <div class="nav-item" data-view="ctf"><span class="ic">⚑</span> CTF Training Mode<span class="badge-mini">✓</span></div>
+      <div class="nav-item" data-view="re"><span class="ic">⌬</span> Reverse Eng. Playground<span class="badge-mini">✓</span></div>
+
+      <div class="nav-group-label">Progress</div>
+      <div class="nav-item" data-view="achievements"><span class="ic">★</span> Achievements<span class="badge-mini">✓</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="xp-box">
+        <div class="xp-row"><span>LEVEL <b id="lvlNum">1</b></span><span><b id="xpNum">0</b> XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div>
+          <h1 id="pageTitle">Binary Visualizer</h1>
+          <div class="crumb" id="pageCrumb">0xAcademy / Dasar Sistem Bilangan</div>
+        </div>
+      </div>
+      <div class="streak-pill">🔥 <span id="streakNum">0</span> latihan benar beruntun</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ============ BINARY VISUALIZER ============ -->
+      <section class="view active" id="view-binary">
+        <div class="hero">
+          <div class="tag">Modul 01 · Basis 2</div>
+          <h2>Binary Visualizer</h2>
+          <p>Masukkan angka desimal (0–255) dan lihat representasinya dalam biner, heksadesimal, dan ASCII secara real-time. Klik tiap kotak bit untuk menyalakan/mematikannya dan lihat nilainya berubah otomatis.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="panel">
+            <h3><span class="dot"></span>Input</h3>
+            <div class="field">
+              <label>Angka Desimal (0–255)</label>
+              <input type="number" id="binInput" min="0" max="255" value="65">
+            </div>
+            <div class="btn-row">
+              <button class="btn" onclick="randomizeBin()">🎲 Acak</button>
+              <button class="btn ghost" onclick="setBin(0)">Reset ke 0</button>
+            </div>
+
+            <div class="bits" id="bitGrid"></div>
+            <p class="small">Klik kotak bit untuk toggle nilai 0/1. Hover untuk lihat nilai posisi (2ⁿ).</p>
+          </div>
+
+          <div class="panel">
+            <h3><span class="dot"></span>Hasil Representasi</h3>
+            <div class="result-card amber"><span class="k">Decimal</span><span class="v" id="outDec">65</span></div>
+            <div class="result-card green"><span class="k">Binary</span><span class="v" id="outBin">01000001</span></div>
+            <div class="result-card"><span class="k">Hex</span><span class="v" id="outHex">41</span></div>
+            <div class="result-card pink"><span class="k">ASCII</span><span class="v" id="outAscii">A</span></div>
+
+            <div class="step-box" id="binSteps"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HEX EXPLORER ============ -->
+      <section class="view" id="view-hex">
+        <div class="hero">
+          <div class="tag">Modul 02 · Basis 16</div>
+          <h2>Hexadecimal Explorer</h2>
+          <p>Heksadesimal memakai 16 simbol (0–9, A–F) untuk merepresentasikan nilai 0–15 secara ringkas — satu digit hex mewakili tepat 4 bit (1 nibble). Gunakan simulator untuk mengonversi hex ke desimal beserta langkah-langkahnya.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="panel">
+            <h3><span class="dot"></span>Tabel Hex ↔ Desimal</h3>
+            <table>
+              <thead><tr><th>Desimal</th><th>Hex</th><th>Biner (4-bit)</th></tr></thead>
+              <tbody id="hexTable"></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3><span class="dot"></span>Simulator Konversi Hex → Desimal</h3>
+            <div class="field">
+              <label>Input Hex (mis. FF, 1A, 7069)</label>
+              <input type="text" id="hexInput" value="FF" placeholder="contoh: FF">
+            </div>
+            <button class="btn" onclick="convertHex()">Konversi</button>
+
+            <div class="result-card" style="margin-top:16px;"><span class="k">Hasil Desimal</span><span class="v" id="hexOutDec">255</span></div>
+            <div class="step-box" id="hexSteps"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BIN <-> HEX TRAINER ============ -->
+      <section class="view" id="view-trainer">
+        <div class="hero">
+          <div class="tag">Modul 03 · Konversi</div>
+          <h2>Binary ↔ Hex Trainer</h2>
+          <p>Trik cepat: pecah biner menjadi kelompok 4-bit (nibble) dari kanan, lalu konversikan tiap nibble menjadi 1 digit hex. Coba sendiri di bawah ini.</p>
+        </div>
+
+        <div class="panel">
+          <h3><span class="dot"></span>Konversi Biner → Hex</h3>
+          <div class="field">
+            <label>Input Biner (kelipatan 4 bit, mis. 10101111)</label>
+            <input type="text" id="trainerInput" value="10101111" placeholder="contoh: 10101111">
+          </div>
+          <button class="btn" onclick="trainBinToHex()">Konversikan</button>
+          <div class="nibble-row" id="nibbleRow"></div>
+          <div class="result-card green" style="margin-top:14px;"><span class="k">Hasil Hex</span><span class="v" id="trainerResult">AF</span></div>
+        </div>
+      </section>
+
+      <!-- ============ ASCII PLAYGROUND ============ -->
+      <section class="view" id="view-ascii">
+        <div class="hero">
+          <div class="tag">Modul 04 · Encoding</div>
+          <h2>ASCII Playground</h2>
+          <p>ASCII memetakan setiap karakter ke angka 0–127. Ubah teks ke kode hex/byte, atau sebaliknya — dan lihat mapping tiap karakter secara visual.</p>
+        </div>
+
+        <div class="pill-tabs">
+          <div class="pill active" data-asciimode="t2h">Teks → Hex</div>
+          <div class="pill" data-asciimode="h2t">Hex → Teks</div>
+        </div>
+
+        <div class="panel">
+          <div id="asciiT2H">
+            <div class="field"><label>Masukkan Teks</label><input type="text" id="asciiTextIn" value="picoCTF"></div>
+          </div>
+          <div id="asciiH2T" style="display:none;">
+            <div class="field"><label>Masukkan Byte Hex (pisahkan spasi)</label><input type="text" id="asciiHexIn" value="70 69 63 6F"></div>
+          </div>
+          <button class="btn" onclick="runAscii()">Konversi</button>
+
+          <div class="result-card pink" style="margin-top:16px;"><span class="k">Output</span><span class="v" id="asciiOut">70 69 63 6F 43 54 46</span></div>
+
+          <div id="asciiMap" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;"></div>
+        </div>
+      </section>
+
+      <!-- ============ UNICODE ============ -->
+      <section class="view" id="view-unicode">
+        <div class="hero">
+          <div class="tag">Modul 05 · Encoding Lanjutan</div>
+          <h2>Unicode Dasar</h2>
+          <p>Unicode memperluas ASCII agar bisa merepresentasikan emoji, huruf non-Latin (mis. 漢字, العربية), dan ribuan simbol lain. Setiap karakter punya "code point" unik dalam format U+XXXX.</p>
+        </div>
+
+        <div class="panel">
+          <h3><span class="dot"></span>Code Point Explorer</h3>
+          <div class="field"><label>Masukkan satu atau beberapa karakter</label><input type="text" id="unicodeIn" value="A漢🔥"></div>
+          <button class="btn" onclick="runUnicode()">Lihat Code Point</button>
+          <table style="margin-top:16px;">
+            <thead><tr><th>Karakter</th><th>Code Point</th><th>UTF-8 (hex bytes)</th><th>Jumlah Byte</th></tr></thead>
+            <tbody id="unicodeTable"></tbody>
+          </table>
+          <div class="step-box">
+            <b>Catatan:</b> ASCII (0–127) hanya butuh <span class="hl">1 byte</span> per karakter. Unicode lewat UTF-8 bisa memakai <span class="hl2">1–4 byte</span> tergantung kompleksitas karakter — inilah mengapa emoji dan aksara non-Latin "lebih berat" secara penyimpanan.
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MEMORY VISUALIZER ============ -->
+      <section class="view" id="view-memory">
+        <div class="hero">
+          <div class="tag">Modul 06 · Memori Komputer</div>
+          <h2>Memory Visualizer — Mini Hex Editor</h2>
+          <p>Setiap karakter dalam string disimpan sebagai byte berurutan di memori, masing-masing dengan alamatnya sendiri. Inilah dasar dari hex editor dan dump memori yang kamu lihat di tools seperti <code>xxd</code> atau <code>hexdump</code>.</p>
+        </div>
+
+        <div class="panel">
+          <div class="flex-between">
+            <div class="field" style="flex:1; min-width:220px;">
+              <label>String untuk disimpan ke memori</label>
+              <input type="text" id="memInput" value="picoCTF">
+            </div>
+            <div class="field" style="width:160px;">
+              <label>Start Address</label>
+              <input type="text" id="memAddr" value="1000">
+            </div>
+          </div>
+          <button class="btn" onclick="renderMemory()">Tulis ke Memori</button>
+
+          <table class="mem-table" style="margin-top:16px;">
+            <thead><tr><th>Address</th><th>Hex</th><th>Decimal</th><th>Binary</th><th>ASCII</th></tr></thead>
+            <tbody id="memTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ QUIZ ============ -->
+      <section class="view" id="view-quiz">
+        <div class="hero">
+          <div class="tag">Latihan · Adaptif</div>
+          <h2>Interactive Quiz</h2>
+          <p>Uji pemahamanmu dengan soal acak. Pilih level kesulitan, jawab, dan dapatkan XP instan.</p>
+        </div>
+
+        <div class="pill-tabs">
+          <div class="pill active" data-quizlvl="beginner">Beginner</div>
+          <div class="pill" data-quizlvl="intermediate">Intermediate</div>
+          <div class="pill" data-quizlvl="advanced">Advanced</div>
+        </div>
+
+        <div class="score-strip">
+          <div class="score-chip">Skor &nbsp;<b id="quizScore">0</b></div>
+          <div class="score-chip">Soal terjawab &nbsp;<b id="quizCount">0</b></div>
+          <div class="score-chip">Akurasi &nbsp;<b id="quizAcc">0%</b></div>
+        </div>
+
+        <div class="panel">
+          <div class="quiz-progress" id="quizLevelLabel">Level: Beginner</div>
+          <div class="quiz-q" id="quizQuestion">Memuat soal...</div>
+          <div class="field">
+            <label>Jawabanmu</label>
+            <input type="text" id="quizAnswer" placeholder="Ketik jawaban di sini...">
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="checkQuiz()">Submit Jawaban</button>
+            <button class="btn ghost" onclick="nextQuiz()">Lewati →</button>
+          </div>
+          <div class="feedback" id="quizFeedback"></div>
+        </div>
+      </section>
+
+      <!-- ============ CTF TRAINING ============ -->
+      <section class="view" id="view-ctf">
+        <div class="hero">
+          <div class="tag">Modul 07 · CTF</div>
+          <h2>CTF Training Mode</h2>
+          <p>Latihan keterampilan dasar yang sering dipakai di CTF: membaca hexdump, konversi hex/string, XOR, endianness, dan alamat memori.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="ctf-block">
+            <div class="label-row"><b>1. Hex → String</b><span class="diff easy">Easy</span></div>
+            <p class="small">Decode rangkaian hex byte berikut menjadi string:</p>
+            <div class="code-out" id="ctfHexStr">7069636f435446</div>
+            <div class="field" style="margin-top:10px;"><input type="text" id="ctfHexStrAns" placeholder="Jawabanmu..."></div>
+            <button class="btn" onclick="checkCtf('hexstr')">Cek Jawaban</button>
+            <div class="feedback" id="fb-hexstr"></div>
+          </div>
+
+          <div class="ctf-block">
+            <div class="label-row"><b>2. String → Hex</b><span class="diff easy">Easy</span></div>
+            <p class="small">Ubah string berikut menjadi byte hex (huruf kecil, pisah spasi):</p>
+            <div class="code-out" id="ctfStrHex">flag</div>
+            <div class="field" style="margin-top:10px;"><input type="text" id="ctfStrHexAns" placeholder="contoh: 66 6c 61 67"></div>
+            <button class="btn" onclick="checkCtf('strhex')">Cek Jawaban</button>
+            <div class="feedback" id="fb-strhex"></div>
+          </div>
+
+          <div class="ctf-block">
+            <div class="label-row"><b>3. XOR Dasar</b><span class="diff med">Medium</span></div>
+            <p class="small">Hitung hasil XOR (dalam desimal) dari pasangan byte berikut:</p>
+            <div class="xor-row" id="ctfXorRow"></div>
+            <div class="field" style="margin-top:10px;"><input type="text" id="ctfXorAns" placeholder="Hasil XOR (desimal)"></div>
+            <button class="btn" onclick="checkCtf('xor')">Cek Jawaban</button>
+            <div class="feedback" id="fb-xor"></div>
+          </div>
+
+          <div class="ctf-block">
+            <div class="label-row"><b>4. Endianness</b><span class="diff med">Medium</span></div>
+            <p class="small">Nilai 32-bit berikut disimpan secara <b>little-endian</b> di memori. Berapakah nilai desimal aslinya?</p>
+            <div class="code-out" id="ctfEndian">78 56 34 12</div>
+            <div class="field" style="margin-top:10px;"><input type="text" id="ctfEndianAns" placeholder="Nilai desimal..."></div>
+            <button class="btn" onclick="checkCtf('endian')">Cek Jawaban</button>
+            <div class="feedback" id="fb-endian"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h3><span class="dot"></span>Membaca Output <code>xxd</code> / <code>hexdump</code></h3>
+          <p class="small">Contoh output <code>xxd</code> dari sebuah file kecil:</p>
+          <div class="code-out">00000000: 7069 636f 4354 4621 0a              picoCTF!.</div>
+          <div class="step-box">
+            Kolom kiri adalah <span class="hl">offset/alamat</span>, kolom tengah adalah <span class="hl2">byte hex</span> (dikelompokkan 2 byte), kolom kanan adalah <span class="hl">representasi ASCII</span> — byte non-printable ditampilkan sebagai titik (<code>.</code>).
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ REVERSE ENGINEERING ============ -->
+      <section class="view" id="view-re">
+        <div class="hero">
+          <div class="tag">Modul 08 · Reverse Engineering</div>
+          <h2>Reverse Engineering Playground</h2>
+          <p>Simulasikan bagaimana variabel C disimpan di memori — termasuk buffer overflow sederhana — agar kamu terbiasa membaca dump memori binary.</p>
+        </div>
+
+        <div class="panel">
+          <h3><span class="dot"></span>Simulasi <code>char buf[8]</code></h3>
+          <div class="field"><label>Isi buffer (maks ditampilkan 12 karakter untuk demo overflow)</label>
+            <input type="text" id="reBufInput" value="AAAAAAAAAAAA">
+          </div>
+          <div class="field"><label>Ukuran buffer (byte)</label>
+            <input type="number" id="reBufSize" value="8" min="1" max="16">
+          </div>
+          <button class="btn" onclick="renderRe()">Simulasikan Memori</button>
+          <div id="reMemView" style="margin-top:16px;"></div>
+          <div class="step-box" id="reOverflowNote"></div>
+        </div>
+      </section>
+
+      <!-- ============ ACHIEVEMENTS ============ -->
+      <section class="view" id="view-achievements">
+        <div class="hero">
+          <div class="tag">Progress</div>
+          <h2>Achievements</h2>
+          <p>Selesaikan modul dan latihan untuk membuka badge. Badge terbuka otomatis seiring eksplorasimu.</p>
+        </div>
+        <div class="ach-grid" id="achGrid"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="icon">🏆</div>
+  <div>
+    <div class="ttl" id="toastTitle">Badge Unlocked!</div>
+    <div class="sub" id="toastSub">Binary Beginner</div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   STATE / PROGRESS (in-memory only, no backend, no storage)
+   ========================================================= */
+const state = {
+  xp: 0,
+  streak: 0,
+  quizScore: 0,
+  quizCount: 0,
+  quizCorrect: 0,
+  quizLevel: 'beginner',
+  achievements: {
+    binary_beginner:false, hex_master:false, ascii_detective:false,
+    memory_explorer:false, ctf_rookie:false, re_apprentice:false,
+    quiz_streak:false, unicode_traveler:false
+  }
+};
+
+const achInfo = {
+  binary_beginner:{icon:'🟢', name:'Binary Beginner', desc:'Gunakan Binary Visualizer'},
+  hex_master:{icon:'🔷', name:'Hex Master', desc:'Konversi hex ke desimal'},
+  ascii_detective:{icon:'🔍', name:'ASCII Detective', desc:'Decode/encode ASCII'},
+  unicode_traveler:{icon:'🌐', name:'Unicode Traveler', desc:'Eksplor code point Unicode'},
+  memory_explorer:{icon:'🧠', name:'Memory Explorer', desc:'Tulis data ke memory visualizer'},
+  ctf_rookie:{icon:'🚩', name:'CTF Rookie', desc:'Selesaikan 1 latihan CTF'},
+  re_apprentice:{icon:'⚙️', name:'RE Apprentice', desc:'Jalankan simulasi reverse engineering'},
+  quiz_streak:{icon:'🔥', name:'Quiz Streak x3', desc:'Jawab 3 soal quiz benar berturut-turut'},
+};
+
+function addXP(n){
+  state.xp += n;
+  const lvl = Math.floor(state.xp/100)+1;
+  document.getElementById('xpNum').textContent = state.xp;
+  document.getElementById('lvlNum').textContent = lvl;
+  document.getElementById('xpFill').style.width = (state.xp%100)+'%';
+}
+
+function unlock(key){
+  if(state.achievements[key]) return;
+  state.achievements[key] = true;
+  addXP(25);
+  showToast(achInfo[key].name, achInfo[key].desc, achInfo[key].icon);
+  renderAchievements();
+}
+
+function showToast(title, sub, icon){
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = icon+' Badge Unlocked!';
+  document.getElementById('toastSub').textContent = title+' — '+sub;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.classList.remove('show'), 3200);
+}
+
+function renderAchievements(){
+  const grid = document.getElementById('achGrid');
+  grid.innerHTML='';
+  Object.keys(achInfo).forEach(k=>{
+    const a = achInfo[k];
+    const unlocked = state.achievements[k];
+    grid.innerHTML += `
+      <div class="ach-card ${unlocked?'unlocked':''}">
+        <div class="lock-tag">${unlocked?'✓ UNLOCKED':'LOCKED'}</div>
+        <div class="icon">${a.icon}</div>
+        <div class="name">${a.name}</div>
+        <div class="desc">${a.desc}</div>
+      </div>`;
+  });
+}
+renderAchievements();
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const titles = {
+  binary:['Binary Visualizer','0xAcademy / Dasar Sistem Bilangan'],
+  hex:['Hexadecimal Explorer','0xAcademy / Dasar Sistem Bilangan'],
+  trainer:['Bin ↔ Hex Trainer','0xAcademy / Dasar Sistem Bilangan'],
+  ascii:['ASCII Playground','0xAcademy / Encoding'],
+  unicode:['Unicode Dasar','0xAcademy / Encoding'],
+  memory:['Memory Visualizer','0xAcademy / Memori & Sistem'],
+  quiz:['Interactive Quiz','0xAcademy / Latihan'],
+  ctf:['CTF Training Mode','0xAcademy / Latihan'],
+  re:['Reverse Engineering Playground','0xAcademy / Latihan'],
+  achievements:['Achievements','0xAcademy / Progress'],
+};
+
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    const v = item.dataset.view;
+    document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[v][0];
+    document.getElementById('pageCrumb').textContent = titles[v][1];
+    document.getElementById('sidebar').classList.remove('open');
+  });
+});
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+/* =========================================================
+   BINARY VISUALIZER
+   ========================================================= */
+let binBits = [0,1,0,0,0,0,0,1]; // 65
+
+function buildBitGrid(){
+  const grid = document.getElementById('bitGrid');
+  grid.innerHTML='';
+  for(let i=0;i<8;i++){
+    const pos = 7-i;
+    const val = Math.pow(2,pos);
+    const div = document.createElement('div');
+    div.className = 'bit'+(binBits[i]? ' on':'');
+    div.innerHTML = `<div class="val">${binBits[i]}</div><div class="pos">bit ${pos}</div><div class="bit-tooltip">2^${pos} = ${val}</div>`;
+    div.onclick = ()=>{ binBits[i] = binBits[i]?0:1; refreshBin(); };
+    grid.appendChild(div);
+  }
+}
+
+function setBin(n){
+  n = Math.max(0, Math.min(255, n|0));
+  const binStr = n.toString(2).padStart(8,'0');
+  binBits = binStr.split('').map(Number);
+  document.getElementById('binInput').value = n;
+  refreshBin();
+}
+
+function randomizeBin(){ setBin(Math.floor(Math.random()*256)); }
+
+function refreshBin(){
+  buildBitGrid();
+  const dec = parseInt(binBits.join(''),2);
+  const binStr = binBits.join('');
+  const hex = dec.toString(16).toUpperCase().padStart(2,'0');
+  const asciiChar = (dec>=32 && dec<=126) ? String.fromCharCode(dec) : '(non-printable)';
+
+  document.getElementById('outDec').textContent = dec;
+  document.getElementById('outBin').textContent = binStr;
+  document.getElementById('outHex').textContent = hex;
+  document.getElementById('outAscii').textContent = asciiChar;
+  document.getElementById('binInput').value = dec;
+
+  let stepHTML = `<b>Cara baca:</b> Setiap bit mewakili pangkat dari 2, dihitung dari kanan (bit 0) ke kiri (bit 7).<br><br>`;
+  let parts = [];
+  for(let i=0;i<8;i++){
+    const pos = 7-i;
+    if(binBits[i]==1) parts.push(`<span class="hl">2^${pos}</span>=${Math.pow(2,pos)}`);
+  }
+  stepHTML += parts.length ? parts.join(' + ') + ` = <span class="hl2">${dec}</span>` : `Semua bit 0 → hasil = 0`;
+  document.getElementById('binSteps').innerHTML = stepHTML;
+
+  unlock('binary_beginner');
+}
+
+document.getElementById('binInput').addEventListener('input', e=>{
+  let v = parseInt(e.target.value);
+  if(isNaN(v)) v = 0;
+  setBin(v);
+});
+buildBitGrid(); refreshBin();
+
+/* =========================================================
+   HEX EXPLORER
+   ========================================================= */
+function buildHexTable(){
+  const tbody = document.getElementById('hexTable');
+  tbody.innerHTML='';
+  for(let i=0;i<16;i++){
+    tbody.innerHTML += `<tr><td>${i}</td><td class="hexcell">${i.toString(16).toUpperCase()}</td><td>${i.toString(2).padStart(4,'0')}</td></tr>`;
+  }
+}
+buildHexTable();
+
+function convertHex(){
+  const raw = document.getElementById('hexInput').value.trim().toUpperCase().replace(/[^0-9A-F]/g,'');
+  if(!raw){ document.getElementById('hexOutDec').textContent='—'; return; }
+  const dec = parseInt(raw,16);
+  document.getElementById('hexOutDec').textContent = dec;
+
+  let steps = `<b>Input hex:</b> <span class="hl">${raw}</span><br><br>Setiap digit dikalikan 16^posisi (dari kanan, mulai 0):<br><br>`;
+  const digits = raw.split('');
+  const n = digits.length;
+  let terms = [];
+  digits.forEach((d,idx)=>{
+    const pos = n-1-idx;
+    const val = parseInt(d,16);
+    terms.push(`${d}(${val})×16<sup>${pos}</sup>`);
+  });
+  steps += terms.join(' + ') + ` = <span class="hl2">${dec}</span>`;
+  document.getElementById('hexSteps').innerHTML = steps;
+  unlock('hex_master');
+}
+document.getElementById('hexInput').addEventListener('input', convertHex);
+convertHex();
+
+/* =========================================================
+   BIN <-> HEX TRAINER
+   ========================================================= */
+function trainBinToHex(){
+  let raw = document.getElementById('trainerInput').value.trim().replace(/[^01]/g,'');
+  // pad to multiple of 4
+  while(raw.length % 4 !== 0) raw = '0'+raw;
+  const nibbleRow = document.getElementById('nibbleRow');
+  nibbleRow.innerHTML='';
+  let hexResult = '';
+  for(let i=0;i<raw.length;i+=4){
+    const nib = raw.substr(i,4);
+    const hexDigit = parseInt(nib,2).toString(16).toUpperCase();
+    hexResult += hexDigit;
+    nibbleRow.innerHTML += `
+      <div class="nibble">
+        <div class="bits-mini">${nib}</div>
+        <div class="arrow">↓</div>
+        <div class="out">${hexDigit}</div>
+      </div>`;
+  }
+  document.getElementById('trainerResult').textContent = hexResult || '—';
+}
+document.getElementById('trainerInput').addEventListener('input', trainBinToHex);
+trainBinToHex();
+
+/* =========================================================
+   ASCII PLAYGROUND
+   ========================================================= */
+document.querySelectorAll('[data-asciimode]').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-asciimode]').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    const mode = p.dataset.asciimode;
+    document.getElementById('asciiT2H').style.display = mode==='t2h' ? 'block':'none';
+    document.getElementById('asciiH2T').style.display = mode==='h2t' ? 'block':'none';
+    runAscii();
+  });
+});
+
+function runAscii(){
+  const mode = document.querySelector('[data-asciimode].active').dataset.asciimode;
+  const mapDiv = document.getElementById('asciiMap');
+  mapDiv.innerHTML='';
+  if(mode==='t2h'){
+    const text = document.getElementById('asciiTextIn').value;
+    const hexes = [...text].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0'));
+    document.getElementById('asciiOut').textContent = hexes.join(' ');
+    [...text].forEach((c,i)=>{
+      mapDiv.innerHTML += `<div class="result-card" style="flex-direction:column;align-items:flex-start;width:90px;"><span class="k">'${c}'</span><span class="v" style="font-size:14px;">${hexes[i]}</span></div>`;
+    });
+  } else {
+    const hexIn = document.getElementById('asciiHexIn').value.trim().split(/\s+/).filter(Boolean);
+    const chars = hexIn.map(h=>String.fromCharCode(parseInt(h,16)));
+    document.getElementById('asciiOut').textContent = chars.join('');
+    hexIn.forEach((h,i)=>{
+      mapDiv.innerHTML += `<div class="result-card" style="flex-direction:column;align-items:flex-start;width:90px;"><span class="k">${h}</span><span class="v" style="font-size:14px;">'${chars[i]}'</span></div>`;
+    });
+  }
+  unlock('ascii_detective');
+}
+document.getElementById('asciiTextIn').addEventListener('input', runAscii);
+document.getElementById('asciiHexIn').addEventListener('input', runAscii);
+runAscii();
+
+/* =========================================================
+   UNICODE
+   ========================================================= */
+function runUnicode(){
+  const text = document.getElementById('unicodeIn').value;
+  const tbody = document.getElementById('unicodeTable');
+  tbody.innerHTML='';
+  for(const ch of text){
+    const cp = ch.codePointAt(0);
+    const utf8 = [...new TextEncoder().encode(ch)].map(b=>b.toString(16).padStart(2,'0').toUpperCase());
+    tbody.innerHTML += `<tr><td style="font-size:18px;">${ch}</td><td class="hexcell">U+${cp.toString(16).toUpperCase().padStart(4,'0')}</td><td>${utf8.join(' ')}</td><td>${utf8.length}</td></tr>`;
+  }
+  unlock('unicode_traveler');
+}
+document.getElementById('unicodeIn').addEventListener('input', runUnicode);
+runUnicode();
+
+/* =========================================================
+   MEMORY VISUALIZER
+   ========================================================= */
+function renderMemory(){
+  const str = document.getElementById('memInput').value;
+  let addr = parseInt(document.getElementById('memAddr').value,16);
+  if(isNaN(addr)) addr = 0x1000;
+  const tbody = document.getElementById('memTable');
+  tbody.innerHTML='';
+  [...str].forEach((ch,i)=>{
+    const code = ch.charCodeAt(0);
+    const hex = code.toString(16).toUpperCase().padStart(2,'0');
+    const bin = code.toString(2).padStart(8,'0');
+    const addrHex = '0x'+(addr+i).toString(16).toUpperCase().padStart(4,'0');
+    const printable = (code>=32 && code<=126) ? ch : '.';
+    tbody.innerHTML += `<tr><td class="addr">${addrHex}</td><td class="byte">${hex}</td><td>${code}</td><td>${bin}</td><td class="ascii">${printable}</td></tr>`;
+  });
+  unlock('memory_explorer');
+}
+document.getElementById('memInput').addEventListener('input', renderMemory);
+document.getElementById('memAddr').addEventListener('input', renderMemory);
+renderMemory();
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+const quizBanks = {
+  beginner: [
+    ()=>{ const n=Math.floor(Math.random()*16); return {q:`Konversikan desimal <span class="mono-big">${n}</span> ke biner (4-bit).`, a:n.toString(2).padStart(4,'0')}; },
+    ()=>{ const n=Math.floor(Math.random()*16); return {q:`Apa nilai hex dari desimal <span class="mono-big">${n}</span>?`, a:n.toString(16).toUpperCase()}; },
+    ()=>{ const c = "ABCXYZ"[Math.floor(Math.random()*6)]; return {q:`Berapa kode ASCII (desimal) dari karakter <span class="mono-big">'${c}'</span>?`, a:String(c.charCodeAt(0))}; },
+  ],
+  intermediate: [
+    ()=>{ const n=Math.floor(Math.random()*256); return {q:`Konversikan desimal <span class="mono-big">${n}</span> ke biner (8-bit).`, a:n.toString(2).padStart(8,'0')}; },
+    ()=>{ const n=Math.floor(Math.random()*256); const bin=n.toString(2).padStart(8,'0'); return {q:`Konversikan biner <span class="mono-big">${bin}</span> ke hexadecimal.`, a:n.toString(16).toUpperCase().padStart(2,'0')}; },
+    ()=>{ const n=Math.floor(Math.random()*256); return {q:`Konversikan desimal <span class="mono-big">${n}</span> ke hexadecimal.`, a:n.toString(16).toUpperCase().padStart(2,'0')}; },
+  ],
+  advanced: [
+    ()=>{ const h=Math.floor(Math.random()*65536); return {q:`Konversikan hex <span class="mono-big">${h.toString(16).toUpperCase()}</span> ke desimal.`, a:String(h)}; },
+    ()=>{ const a=Math.floor(Math.random()*256), b=Math.floor(Math.random()*256); return {q:`Hitung XOR dari ${a} dan ${b} (hasil desimal).`, a:String(a^b)}; },
+    ()=>{ const word=['flag','byte','hack','code'][Math.floor(Math.random()*4)]; return {q:`Ubah string <span class="mono-big">"${word}"</span> menjadi hex bytes (huruf kecil, spasi).`, a:[...word].map(c=>c.charCodeAt(0).toString(16)).join(' ')}; },
+  ]
+};
+let currentQuiz = null;
+
+function genQuiz(){
+  const bank = quizBanks[state.quizLevel];
+  const fn = bank[Math.floor(Math.random()*bank.length)];
+  currentQuiz = fn();
+  document.getElementById('quizQuestion').innerHTML = currentQuiz.q;
+  document.getElementById('quizAnswer').value='';
+  document.getElementById('quizFeedback').className='feedback';
+  document.getElementById('quizLevelLabel').textContent = 'Level: '+state.quizLevel[0].toUpperCase()+state.quizLevel.slice(1);
+}
+
+function checkQuiz(){
+  const ans = document.getElementById('quizAnswer').value.trim().toLowerCase();
+  const correct = String(currentQuiz.a).trim().toLowerCase();
+  const fb = document.getElementById('quizFeedback');
+  state.quizCount++;
+  if(ans === correct){
+    state.quizScore += 10;
+    state.quizCorrect++;
+    state.streak++;
+    fb.className='feedback show correct';
+    fb.textContent = `✓ Benar! Jawaban: ${currentQuiz.a}`;
+    addXP(10);
+    if(state.streak>=3) unlock('quiz_streak');
+  } else {
+    state.streak = 0;
+    fb.className='feedback show wrong';
+    fb.textContent = `✗ Kurang tepat. Jawaban yang benar: ${currentQuiz.a}`;
+  }
+  document.getElementById('streakNum').textContent = state.streak;
+  document.getElementById('quizScore').textContent = state.quizScore;
+  document.getElementById('quizCount').textContent = state.quizCount;
+  document.getElementById('quizAcc').textContent = Math.round((state.quizCorrect/state.quizCount)*100)+'%';
+  setTimeout(genQuiz, 1600);
+}
+function nextQuiz(){ genQuiz(); }
+
+document.querySelectorAll('[data-quizlvl]').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-quizlvl]').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    state.quizLevel = p.dataset.quizlvl;
+    genQuiz();
+  });
+});
+genQuiz();
+
+/* =========================================================
+   CTF TRAINING MODE
+   ========================================================= */
+function checkCtf(type){
+  const fb = document.getElementById('fb-'+type);
+  let ok = false;
+  if(type==='hexstr'){
+    const ans = document.getElementById('ctfHexStrAns').value.trim();
+    ok = ans.toLowerCase() === 'picoctf';
+  } else if(type==='strhex'){
+    const ans = document.getElementById('ctfStrHexAns').value.trim().toLowerCase().replace(/\s+/g,' ');
+    ok = ans === [...'flag'].map(c=>c.charCodeAt(0).toString(16)).join(' ');
+  } else if(type==='xor'){
+    const a = window._xorA, b = window._xorB;
+    ok = parseInt(document.getElementById('ctfXorAns').value.trim()) === (a^b);
+  } else if(type==='endian'){
+    ok = document.getElementById('ctfEndianAns').value.trim() === String(0x12345678);
+  }
+  if(ok){
+    fb.className='feedback show correct';
+    fb.textContent = '✓ Benar! +15 XP';
+    addXP(15);
+    unlock('ctf_rookie');
+  } else {
+    fb.className='feedback show wrong';
+    fb.textContent = '✗ Coba lagi.';
+  }
+}
+
+function setupXor(){
+  const a = Math.floor(Math.random()*256), b = Math.floor(Math.random()*256);
+  window._xorA = a; window._xorB = b;
+  document.getElementById('ctfXorRow').innerHTML =
+    `<span class="mono-big">${a}</span><span class="op">XOR</span><span class="mono-big">${b}</span><span class="op">= ?</span>`;
+}
+setupXor();
+
+/* =========================================================
+   REVERSE ENGINEERING PLAYGROUND
+   ========================================================= */
+function renderRe(){
+  const buf = document.getElementById('reBufInput').value;
+  const size = parseInt(document.getElementById('reBufSize').value)||8;
+  const view = document.getElementById('reMemView');
+
+  let rows = '';
+  [...buf].forEach((ch,i)=>{
+    const overflow = i >= size;
+    const hex = ch.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0');
+    rows += `<tr class="${overflow?'':'active'}"><td class="addr">buf[${i}]</td><td class="byte" style="${overflow?'color:var(--danger)':''}">${hex}</td><td class="ascii">${ch}</td><td>${overflow?'⚠ OVERFLOW':'in-bounds'}</td></tr>`;
+  });
+
+  view.innerHTML = `
+    <table class="mem-table">
+      <thead><tr><th>Slot</th><th>Hex</th><th>Char</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  const note = document.getElementById('reOverflowNote');
+  if(buf.length > size){
+    note.innerHTML = `⚠️ <b>Buffer overflow terdeteksi!</b> Buffer berukuran <span class="hl">${size} byte</span> tapi data berisi <span class="hl">${buf.length} byte</span>. Sisa <span class="hl2">${buf.length-size} byte</span> menimpa memori di luar batas <code>buf[]</code> — inilah dasar dari kerentanan stack overflow yang sering dieksploitasi di CTF binary exploitation.`;
+  } else {
+    note.innerHTML = `✓ Data muat dalam buffer (${buf.length}/${size} byte). Tidak ada overflow. Coba tambah panjang input melebihi ukuran buffer untuk melihat efeknya.`;
+  }
+  unlock('re_apprentice');
+}
+document.getElementById('reBufInput').addEventListener('input', renderRe);
+document.getElementById('reBufSize').addEventListener('input', renderRe);
+renderRe();
+</script>
+</body>
+</html>
